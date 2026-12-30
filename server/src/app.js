@@ -2,6 +2,7 @@ const cors = require("cors");
 const express = require("express");
 const { notFound, errorHandler } = require("./middlewares/errorMiddleware");
 const authRoutes = require("./routes/authRoutes");
+const feedbackTargetRoutes = require("./routes/feedbackTargetRoutes");
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(
 );
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/targets", feedbackTargetRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({
