@@ -50,3 +50,27 @@ This document tracks how the **Code0 (CodeZero)** VS Code extension (`frigga.cod
   * Ran `node --check` on `src/models/FeedbackTarget.js`, `src/controllers/feedbackTargetController.js`, `src/routes/feedbackTargetRoutes.js`, and `src/app.js`.
   * Verified in Postman: `POST /api/targets` (`201` + collision suffix), validation errors (`400`), `GET /api/targets` (`200` owner-scoped), `GET /api/targets/:targetId` (`200` / `400` invalid ID), `PATCH /api/targets/:targetId` (immutable `slug`, `400` on disallowed fields), `PATCH /api/targets/:targetId/status` (`isActive` toggle), cross-user isolation, missing-auth `401`, and no physical `DELETE`.
 * **Status:** Completed & Verified.
+
+---
+
+## Activity 4 — Phase 1, Step 5: Feedback Model & Public Submission APIs
+* **Date:** December 31, 2026
+* **Task:** Implement the `Feedback` model, public slug-based target lookup (`GET /api/public/targets/:slug`), and public feedback submission (`POST /api/public/targets/:slug/feedback`) inside `server/` only, while keeping `/api/feedback` private dashboard APIs deferred to Step 6.
+* **Tool / Workflow:** Code0 plan inspection/approval and execution (following the revised Step 5 prompt after resolving route-prefix, schema, and scope conflicts).
+* **What Happened:** Code0 created `server/src/models/Feedback.js`, `server/src/controllers/feedbackController.js`, and `server/src/routes/publicRoutes.js`, and mounted `/api/public` in `server/src/app.js` before `notFound`/`errorHandler` without modifying `client/` or existing auth/target routes.
+* **Independent Review & Verification:**
+  * Verified `Feedback.js` schema: indexed `target` and `owner`, `title`, `description`, whole-number `rating` (1–5), type-validated `category`, optional `customerName`/`customerEmail`, `isAnonymous`, `status` enum (`new`, `under_review`, `resolved`, default `new`), and timestamps.
+  * Verified `feedbackController.js`: public target lookup projects safe fields + `allowedCategories` with no `owner`; submission rejects unsupported/protected fields (`owner`, `target`, `status`), validates category against `physical_product` / `digital_application`, forces `status: "new"`, and wipes identity fields when `isAnonymous: true`.
+  * Ran `node --check` on `src/models/Feedback.js`, `src/controllers/feedbackController.js`, `src/routes/publicRoutes.js`, and `src/app.js`.
+  * **Postman Results (`http://localhost:5000`):**
+    * `GET /api/public/targets/wireless-earbuds-x1` → `200 OK` (immutable slug preserved after rename, `allowedCategories` returned, no `owner`).
+    * `POST /api/public/targets/wireless-earbuds-x1/feedback` (identified) → `201 Created` (`6b360cdd69365c2fc8620d54`).
+    * `POST /api/public/targets/wireless-earbuds-x1/feedback` (anonymous) → `201 Created` (`6b360d0069365c2fc8620d57`).
+    * Decimal rating & category mismatch → `400` (`Rating must be an integer between 1 and 5`).
+    * Protected body fields (`owner`, `target`, `status`) → `400` (`Request contains unsupported fields`).
+    * `GET /api/public/targets/does-not-exist-slug` → `404` (`Feedback target not found`).
+    * Inactive target lookup and submission (`isActive: false`) → `403` (`isActive: false`), then restored to `true`.
+  * **MongoDB Atlas Verification (`feedbacklens` → `feedbacks`):**
+    * `6b360cdd69365c2fc8620d54`: linked to `target` `6b352d31b7a533f085ab3fe1` and `owner` `6b352ca5b7a533f085ab3fdc`, `rating: 5`, `category: "quality"`, `customerName: "Riya"`, lowercase `customerEmail: "riya@example.com"`, `isAnonymous: false`, `status: "new"`.
+    * `6b360d0069365c2fc8620d57`: linked to the same `target` and `owner`, `rating: 4`, `category: "pricing"`, `isAnonymous: true`, `customerName: ""`, `customerEmail: ""`, `status: "new"`.
+* **Status:** Completed & Verified.

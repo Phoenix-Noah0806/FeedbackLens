@@ -3,6 +3,7 @@ const express = require("express");
 const { notFound, errorHandler } = require("./middlewares/errorMiddleware");
 const authRoutes = require("./routes/authRoutes");
 const feedbackTargetRoutes = require("./routes/feedbackTargetRoutes");
+const publicRoutes = require("./routes/publicRoutes");
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use(
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/targets", feedbackTargetRoutes);
+app.use("/api/public", publicRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({
