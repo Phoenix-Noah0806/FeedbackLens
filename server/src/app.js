@@ -5,6 +5,7 @@ const authRoutes = require("./routes/authRoutes");
 const feedbackTargetRoutes = require("./routes/feedbackTargetRoutes");
 const publicRoutes = require("./routes/publicRoutes");
 const feedbackRoutes = require("./routes/feedbackRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/targets", feedbackTargetRoutes);
 app.use("/api/public", publicRoutes);
 app.use("/api/feedback", feedbackRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 app.get("/api/health", (req, res) => {
   res.json({

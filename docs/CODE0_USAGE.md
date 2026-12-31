@@ -87,3 +87,19 @@ This document tracks how the **Code0 (CodeZero)** VS Code extension (`frigga.cod
   * Ran `node --check` on `src/controllers/feedbackManagementController.js`, `src/routes/feedbackRoutes.js`, and `src/app.js`.
   * Verified in Postman against `http://localhost:5000`: owner-scoped listing, filtering/search/pagination, invalid query params (`400`), detail retrieval (`200`/`404` & cross-owner isolation), status transitions including reopening (`200`), permanent deletion (`200` then `404`), and missing-token `401`.
 * **Status:** Completed & Verified.
+
+## Activity 6 — Phase 1, Step 7: Dashboard Analytics API
+* **Date:** December 31, 2026
+* **Task:** Implement the owner-scoped dashboard analytics endpoint (`GET /api/analytics/dashboard`) inside `server/` (`analyticsController.js`, `analyticsRoutes.js`, and mounting `/api/analytics` in `app.js`) using MongoDB aggregation, keeping `client/` and existing Step 2–6 routes untouched.
+* **Tool / Workflow:** Code0 plan inspection/approval and execution.
+* **What Happened:** Code0 created `server/src/controllers/analyticsController.js` and `server/src/routes/analyticsRoutes.js`, and mounted `/api/analytics` in `server/src/app.js` after `/api/feedback` and before `notFound`/`errorHandler`.
+* **Independent Review & Verification:**
+  * Confirmed `$match` scopes strictly by `owner: req.user._id` (as an ObjectId) and supports optional validated `targetId` filtering (`400` on invalid ObjectId).
+  * Confirmed aggregation returns `totalFeedback`, `averageRating` (rounded, `0` when empty), `statusCounts` (`new`, `under_review`, `resolved` defaulting to `0`), `categoryDistribution`, and `targetDistribution` (joined via `$lookup` against `feedbacktargets`).
+  * Ran `node --check` on `src/controllers/analyticsController.js`, `src/routes/analyticsRoutes.js`, and `src/app.js`.
+  * **Postman Results (`http://localhost:5000`):**
+    * `GET /api/analytics/dashboard` (no auth) → `401 Unauthorized`.
+    * `GET /api/analytics/dashboard` (with owner token) → `200 OK` (record actual counts/average here).
+    * `GET /api/analytics/dashboard?targetId=<valid_id>` → `200 OK` (filtered to target).
+    * `GET /api/analytics/dashboard?targetId=invalid-id` → `400 Bad Request`.
+* **Status:** Completed & Verified.
