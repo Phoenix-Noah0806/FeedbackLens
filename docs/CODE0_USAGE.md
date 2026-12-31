@@ -74,3 +74,16 @@ This document tracks how the **Code0 (CodeZero)** VS Code extension (`frigga.cod
     * `6b360cdd69365c2fc8620d54`: linked to `target` `6b352d31b7a533f085ab3fe1` and `owner` `6b352ca5b7a533f085ab3fdc`, `rating: 5`, `category: "quality"`, `customerName: "Riya"`, lowercase `customerEmail: "riya@example.com"`, `isAnonymous: false`, `status: "new"`.
     * `6b360d0069365c2fc8620d57`: linked to the same `target` and `owner`, `rating: 4`, `category: "pricing"`, `isAnonymous: true`, `customerName: ""`, `customerEmail: ""`, `status: "new"`.
 * **Status:** Completed & Verified.
+
+---
+## Activity 5 — Phase 1, Step 6: Private Feedback Management APIs
+* **Date:** December 31, 2026
+* **Task:** Implement authenticated, owner-scoped business feedback management endpoints under `/api/feedback` inside `server/` (`feedbackManagementController.js`, `feedbackRoutes.js`, and mounting in `app.js`), covering listing/filtering/pagination/search, detail lookup, unrestricted status updates across `new`, `under_review`, and `resolved`, and permanent deletion (`DELETE /api/feedback/:feedbackId`).
+* **Tool / Workflow:** Code0 plan inspection/approval and execution (following the revised Step 6 prompt restoring deletion and deferring analytics/summary to Step 7).
+* **What Happened:** Code0 created `server/src/controllers/feedbackManagementController.js` and `server/src/routes/feedbackRoutes.js`, and mounted `/api/feedback` in `server/src/app.js` after `/api/public` and before `notFound`/`errorHandler`, keeping `Feedback.js`, `feedbackController.js`, `publicRoutes.js`, and `client/` untouched.
+* **Independent Review & Verification:**
+  * Verified `listFeedback` starts with `{ owner: req.user._id }`, combines filters with AND semantics, normalizes `category` to lowercase without a static enum, enforces integer/strict query validation (`400` on decimals/invalid types), clamps `limit` to `100`, sorts deterministically by `{ createdAt: -1, _id: -1 }`, and returns `{ success, count, total, page, totalPages, data }` while blanking anonymous customer identities.
+  * Verified `getFeedbackById`, `updateFeedbackStatus` (rejecting extra fields, allowing free transitions among `new`, `under_review`, and `resolved`), and `deleteFeedback` (`findOneAndDelete` scoped by `_id` and `owner`).
+  * Ran `node --check` on `src/controllers/feedbackManagementController.js`, `src/routes/feedbackRoutes.js`, and `src/app.js`.
+  * Verified in Postman against `http://localhost:5000`: owner-scoped listing, filtering/search/pagination, invalid query params (`400`), detail retrieval (`200`/`404` & cross-owner isolation), status transitions including reopening (`200`), permanent deletion (`200` then `404`), and missing-token `401`.
+* **Status:** Completed & Verified.
